@@ -217,6 +217,14 @@ def process_founder_query(query: str, provider: str = None, username: str = "adm
     # 2. Clean data & sync
     cleaned_deals, cleaned_wo, warnings = clean_and_sync_all()
     
+    # Force numeric types (sanitize_df from SQLite may return strings)
+    for col in ['value_lakhs']:
+        if col in cleaned_deals.columns:
+            cleaned_deals[col] = pd.to_numeric(cleaned_deals[col], errors='coerce').fillna(0.0)
+    for col in ['revenue_lakhs']:
+        if col in cleaned_wo.columns:
+            cleaned_wo[col] = pd.to_numeric(cleaned_wo[col], errors='coerce').fillna(0.0)
+    
     # 3. Compute metrics
     kpis = compute_kpis(cleaned_deals, cleaned_wo)
     sector_perf = get_sector_performance(cleaned_deals, cleaned_wo)
@@ -238,13 +246,16 @@ def process_founder_query(query: str, provider: str = None, username: str = "adm
     # Compute a sector summary string for context
     sector_summary_lines = []
     for _, row in sector_perf.iterrows():
+        delayed = int(row.get('delayed_projects', 0))
         sector_summary_lines.append(
             f"  - {row['sector']}: Pipeline=₹{row['pipeline_value']:.1f}L ({int(row['active_deals'])} deals), "
-            f"Delivered=₹{row['delivered_revenue']:.1f}L ({int(row['completed_projects'])} completed, {int(row['delayed_projects'])} delayed)"
+            f"Delivered=₹{row['delivered_revenue']:.1f}L ({int(row['completed_projects'])} completed, {delayed} delayed)"
         )
     sector_summary_str = "\n".join(sector_summary_lines)
     
-    # Top 5 deals for context
+    # Top 5 deals for context — ensure numeric sorting works
+    filtered_deals = filtered_deals.copy()
+    filtered_deals['value_lakhs'] = pd.to_numeric(filtered_deals['value_lakhs'], errors='coerce').fillna(0.0)
     top_deals_str = (
         filtered_deals.nlargest(min(5, len(filtered_deals)), 'value_lakhs')[
             ['deal_name', 'sector', 'value_lakhs', 'stage', 'expected_close_date', 'status']
@@ -252,6 +263,8 @@ def process_founder_query(query: str, provider: str = None, username: str = "adm
         if not filtered_deals.empty else "No deals in this filter."
     )
     # Delayed work orders
+    filtered_wo = filtered_wo.copy()
+    filtered_wo['revenue_lakhs'] = pd.to_numeric(filtered_wo['revenue_lakhs'], errors='coerce').fillna(0.0)
     delayed_wo = filtered_wo[filtered_wo['status'].str.lower().str.contains('delay|overdue|stuck', na=False)]
     delayed_wo_str = (
         delayed_wo[['work_order_id', 'project_name', 'sector', 'revenue_lakhs', 'delivery_date', 'customer_name']].to_string(index=False)

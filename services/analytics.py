@@ -89,13 +89,20 @@ def get_sector_performance(cleaned_deals: pd.DataFrame, cleaned_wo: pd.DataFrame
     
     # Completed work order revenue by sector
     completed_wo = cleaned_wo[cleaned_wo['status'].str.lower() == 'completed']
-    sector_wo = completed_wo.groupby('sector').agg(
+    sector_wo_completed = completed_wo.groupby('sector').agg(
         completed_projects=('id', 'count'),
         delivered_revenue=('revenue_lakhs', 'sum')
     ).reset_index()
     
-    # Merge
-    merged = pd.merge(sector_deals, sector_wo, on='sector', how='outer').fillna(0)
+    # Delayed work orders by sector
+    delayed_wo = cleaned_wo[cleaned_wo['status'].str.lower() == 'delayed']
+    sector_wo_delayed = delayed_wo.groupby('sector').agg(
+        delayed_projects=('id', 'count')
+    ).reset_index()
+    
+    # Merge all together
+    merged = pd.merge(sector_deals, sector_wo_completed, on='sector', how='outer').fillna(0)
+    merged = pd.merge(merged, sector_wo_delayed, on='sector', how='left').fillna(0)
     
     # Calculate totals
     merged['total_projects_and_deals'] = merged['active_deals'] + merged['completed_projects']
@@ -108,6 +115,7 @@ def get_sector_performance(cleaned_deals: pd.DataFrame, cleaned_wo: pd.DataFrame
     merged['pipeline_value'] = merged['pipeline_value'].round(2)
     merged['delivered_revenue'] = merged['delivered_revenue'].round(2)
     merged['total_value'] = merged['total_value'].round(2)
+    merged['delayed_projects'] = merged['delayed_projects'].astype(int)
     
     return merged
 
