@@ -6,6 +6,18 @@ def compute_kpis(cleaned_deals: pd.DataFrame, cleaned_wo: pd.DataFrame) -> dict:
     """
     Calculate high-level Business Intelligence KPIs for the dashboard and reports.
     """
+    # Ensure required columns exist so analytics can run on empty/incomplete datasets.
+    cleaned_deals = cleaned_deals.copy()
+    cleaned_wo = cleaned_wo.copy()
+    if 'status' not in cleaned_deals.columns:
+        cleaned_deals['status'] = 'open'
+    if 'status' not in cleaned_wo.columns:
+        cleaned_wo['status'] = 'pending'
+    if 'expected_close_date' not in cleaned_deals.columns:
+        cleaned_deals['expected_close_date'] = None
+    if 'stage' not in cleaned_deals.columns:
+        cleaned_deals['stage'] = 'unknown'
+
     # 1. Deals KPIs
     total_deals = len(cleaned_deals)
     open_deals_df = cleaned_deals[cleaned_deals['status'].str.lower() == 'open']

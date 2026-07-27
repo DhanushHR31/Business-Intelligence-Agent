@@ -25,7 +25,10 @@ def clean_deals_df(df: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
     cleaned_rows = []
     
     if df.empty:
-        return pd.DataFrame(), []
+        return pd.DataFrame(columns=[
+            'id', 'deal_name', 'sector', 'value_lakhs', 'stage',
+            'expected_close_date', 'owner', 'status'
+        ]), []
         
     # Track duplicates
     duplicate_mask = df.duplicated(subset=['deal_name', 'sector', 'value', 'expected_close_date', 'owner'], keep='first')
@@ -145,7 +148,10 @@ def clean_work_orders_df(df: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
     cleaned_rows = []
     
     if df.empty:
-        return pd.DataFrame(), []
+        return pd.DataFrame(columns=[
+            'id', 'work_order_id', 'project_name', 'sector', 'revenue_lakhs',
+            'delivery_date', 'status', 'customer_name'
+        ]), []
         
     # Track duplicates
     duplicate_mask = df.duplicated(subset=['work_order_id', 'project_name', 'sector', 'revenue', 'delivery_date', 'customer_name'], keep='first')
