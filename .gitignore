@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Environment Variables (contains secrets)
+.env
+
+# SQLite Database (user data, not for repo)
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*.orig
+
+# Temporary test/verify scripts
+test_monday_fetch.py
+test_monday_pagination.py
+verify_cleaning.py
+verify_monday_live.py
+verify_multiboard.py
+
+# Byte-compiled
+*.pyc
+
+# Dist/build
+dist/
+build/
+*.egg-info/

@@ -1,0 +1,106 @@
+# Monday.com AI Business Intelligence (BI) Agent
+
+An AI-powered Business Intelligence Agent designed for founders and CEOs to query business performance directly from Monday.com boards. Built with **FastAPI** on the backend, **Streamlit** on the frontend, and powered by **Google Gemini** (with local Ollama fallback) to normalize messy records, identify operational risks, and generate strategic recommendations.
+
+---
+
+## Key Features
+
+1. **AI Founder Advisor (Chat UI)**
+   - Ask natural language questions like: *"Which sector generates the highest revenue?"*, *"How's our pipeline looking this quarter?"*, or *"Generate a weekly leadership update."*
+   - Supported LLMs: Google Gemini (via API) or Ollama (local).
+   - Zero-configuration local fallback mode uses deterministic rules and analytics if no LLM is configured.
+
+2. **Data Resilience Engine**
+   - Automatically cleans and standardizes messy fields:
+     - **Sectors**: Mapped from varying strings (`energy`, `ENERGY`, `Energy Sector`, `Tesla Solar`) to canonical categories (`Energy`, `Aerospace`, `Manufacturing`, `Technology`).
+     - **Dates**: Normalized from formats like `12/08/26`, `2026-08-12`, and `August 12 2026` to `YYYY-MM-DD`.
+     - **Currency/Values**: Extracted from rupee strings like `₹50 Lakhs`, `1.5 Cr`, `35 Lakhs`, and `3500000` into numeric Lakhs (INR).
+   - Gracefully handles missing values and records warnings in a **Data Integrity Log** so the founder is alerted of incomplete pipeline data.
+
+3. **Performance Dashboard**
+   - Zinc-inspired card layouts displaying critical metrics:
+     - **Pipeline Health Score** (derived from delayed projects and incomplete data fields).
+     - **Total Pipeline Value** & **Delivered Revenue**.
+     - **Revenue Forecast** (computed using weighted stage-probabilities).
+     - **Delayed Projects**.
+   - Custom Plotly charts visualizing sector revenues, pipeline distributions, and contribution matrices.
+
+4. **Monday.com Live Integration + SQLite Data Warehouse**
+   - Fully integrates with Monday.com GraphQL API.
+   - Falls back automatically to a local SQLite Data Warehouse (`monday_bi.db`) seeded with messy data for local execution and offline demonstration.
+
+---
+
+## Project Structure
+
+```
+Monday-Agent/
+│
+├── requirements.txt           # Project dependencies
+├── run.py                     # Start script (spawns FastAPI and Streamlit concurrently)
+├── verify_cleaning.py         # Automated verification tests for normalizers
+├── .env.example               # Template environment variables
+│
+├── services/
+│   ├── database.py            # SQLite database schema, seeding, and session queries
+│   ├── data_cleaner.py        # Pandas-based cleaning pipeline and warning generator
+│   ├── analytics.py           # Core business calculations, forecasts, and health scores
+│   ├── leadership.py          # Deterministic weekly executive summary report builder
+│   └── monday_api.py          # Monday.com GraphQL API service client
+│
+├── agent/
+│   ├── query_parser.py        # Keyword/regex based intent extraction (fallback)
+│   └── ai_agent.py            # LLM coordinator (prompts, Gemini, Ollama, and local fallbacks)
+│
+├── utils/
+│   └── normalizer.py          # Helper regex and normalizers for dates, sectors, currencies
+│
+├── main.py                    # Streamlit Dashboard & Chat UI
+└── app.py                     # FastAPI REST API Backend
+```
+
+---
+
+## Installation & Setup
+
+### Prerequisites
+- Python 3.12+ (tested on Python 3.14)
+- (Optional) [Ollama](https://ollama.com/) running locally for local LLM processing.
+- (Optional) Google Gemini API Key.
+
+### 1. Clone & Initialize Environment
+```bash
+# Create virtual environment
+python -m venv .venv
+
+# Activate virtual environment
+# On Windows:
+.venv\Scripts\activate
+# On macOS/Linux:
+source .venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` and configure your API keys:
+```bash
+cp .env.example .env
+```
+Add your `GEMINI_API_KEY` to enable the Gemini Agent, or configure `MONDAY_API_KEY` to connect to active Monday.com boards.
+
+### 3. Run Automated Normalizer Tests
+Verify that the cleaning normalizers are working correctly:
+```bash
+python verify_cleaning.py
+```
+
+### 4. Run the Application
+Launch both the FastAPI Backend and Streamlit Dashboard concurrently using the startup script:
+```bash
+python run.py
+```
+- Open **http://localhost:8501** in your browser to access the dashboard.
+- Access the FastAPI Interactive Swagger docs at **http://localhost:8000/docs**.
