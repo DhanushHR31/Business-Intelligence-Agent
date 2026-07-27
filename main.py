@@ -13,7 +13,8 @@ try:
     from services.database import (
         get_raw_deals, get_raw_work_orders, get_chat_history, get_warnings, seed_database,
         get_user_settings, update_user_settings, get_processing_tasks, log_processing_task,
-        update_deals_from_df, update_work_orders_from_df, add_user, get_user_by_email
+        update_deals_from_df, update_work_orders_from_df, add_user, get_user_by_email,
+        hash_password
     )
     from services.data_cleaner import clean_and_sync_all
     from services.analytics import compute_kpis, get_sector_performance
