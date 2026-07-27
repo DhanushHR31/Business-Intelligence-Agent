@@ -104,3 +104,44 @@ python run.py
 ```
 - Open **http://localhost:8501** in your browser to access the dashboard.
 - Access the FastAPI Interactive Swagger docs at **http://localhost:8000/docs**.
+
+## Usage Guide
+### Sample Login Credentials
+Use the default seeded admin account for local testing:
+- Email: `admin@company.com`
+- Password: `admin`
+
+### Syncing Monday.com Data
+1. Open the app at **http://localhost:8501**.
+2. Sign in with the sample credentials.
+3. Go to the **Sync Monday.com Cloud Data** section.
+4. Click **Sync Monday.com Cloud Data**.
+5. If the app is configured with a valid `MONDAY_API_KEY` and board IDs, it will fetch the latest records and update the local database.
+
+### Configuring Monday.com Access
+Set these variables in `.env` before running the app:
+```env
+MONDAY_API_KEY=your_monday_api_key_here
+MONDAY_DEALS_BOARD_ID=your_deals_board_id
+MONDAY_WORK_ORDERS_BOARD_ID=your_work_orders_board_id
+```
+If you do not provide Monday settings, the app will still run in local fallback mode using the seeded SQLite demo data.
+
+### Viewing Normalized Data
+- Open the **Ingested Monday.com Data Sets** section.
+- Select a dataset such as **Executive Dashboard Overview**.
+- The app will show cleaned and normalized deals/work order table data.
+- Any warnings or normalization issues appear in the **Data Integrity Log** and warning count.
+
+### Example Agent Questions
+Try asking the AI assistant in the chat area:
+- "What is the current pipeline health score and why?"
+- "Which sector has the highest active pipeline value?"
+- "Show me delayed projects and their root cause."
+- "Generate a weekly executive summary for the leadership team."
+- "How much revenue is forecasted for this quarter?"
+
+### Troubleshooting
+- If Monday cloud sync does not return data, verify `MONDAY_API_KEY` and board IDs in `.env`.
+- If the backend is unreachable, make sure the app is started with `python run.py` and both ports are open.
+- Use **http://localhost:8000/docs** to test backend endpoints directly.
