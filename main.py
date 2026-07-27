@@ -18,6 +18,7 @@ try:
     )
     from services.data_cleaner import clean_and_sync_all
     from services.analytics import compute_kpis, get_sector_performance
+    from services.monday_api import get_deals_data, get_work_orders_data
     from agent.ai_agent import process_founder_query
     LOCAL_FALLBACK_AVAILABLE = True
 except ImportError:
@@ -603,6 +604,17 @@ def backend_request(method, endpoint, json_data=None, files=None, data=None):
                     "deals": deals_raw.to_dict(orient="records"),
                     "work_orders": wo_raw.to_dict(orient="records")
                 }
+            elif endpoint == "/api/data/sync/monday":
+                deals_df = get_deals_data(st.session_state.username if 'username' in st.session_state else 'admin')
+                wo_df = get_work_orders_data(st.session_state.username if 'username' in st.session_state else 'admin')
+                update_deals_from_df(deals_df)
+                update_work_orders_from_df(wo_df)
+                cleaned_deals, cleaned_wo, warnings = clean_and_sync_all()
+                return {
+                    "status": "success",
+                    "message": f"Successfully synchronized boards with Monday Cloud. Cleaned {len(deals_df) + len(wo_df)} records.",
+                    "warnings_count": len(warnings)
+                }
             elif endpoint == "/api/db/seed":
                 seed_database()
                 return {"status": "success", "message": "Local Database Seeded"}
@@ -814,7 +826,10 @@ with tab_task:
     with col_sync_btn:
         if st.button("Sync Monday.com Cloud Data", use_container_width=True, type="primary"):
             with st.spinner("Connecting to Monday Cloud..."):
-                sync_res = backend_request("POST", f"/api/data/sync/monday?username={st.session_state.username}")
+                if LOCAL_FALLBACK_AVAILABLE:
+                    sync_res = backend_request("POST", "/api/data/sync/monday")
+                else:
+                    sync_res = backend_request("POST", f"/api/data/sync/monday?username={st.session_state.username}")
                 if sync_res:
                     st.success(sync_res["message"])
                     st.rerun()
