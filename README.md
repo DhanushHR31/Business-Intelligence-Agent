@@ -1,3 +1,11 @@
+# The project is deployed on Streamlit Cloud and is accessible 24/7 through its hosted URL.
+# Users can use the application directly from their web browser without any local setup.
+   
+   https://business-intelligence-agent-uxyfs5kbq3qcafhh9xe9iu.streamlit.app/
+
+
+
+
 # Monday.com AI Business Intelligence (BI) Agent
 
 An AI-powered Business Intelligence Agent designed for founders and CEOs to query business performance directly from Monday.com boards. Built with **FastAPI** on the backend, **Streamlit** on the frontend, and powered by **Google Gemini** (with local Ollama fallback) to normalize messy records, identify operational risks, and generate strategic recommendations.
